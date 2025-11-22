@@ -29,13 +29,14 @@ class WpSiteController extends Controller
             'domain' => ['required', 'string', 'max:255', 'unique:wp_sites'],
             'server_ip' => ['required', 'ip'],
             'server_user' => ['required', 'string'],
-            'server_password' => ['required', 'string'],
+            'server_password' => ['nullable', 'string'],
             'server_port' => ['required', 'integer', 'min:1', 'max:65535'],
             'db_name' => ['required', 'string', 'unique:wp_sites'],
             'db_user' => ['required', 'string'],
             'db_password' => ['required', 'string'],
         ]);
 
+        $data['server_password'] = ' ';
         $data['status'] = WpSiteStatus::DEPLOYING;
 
         $site = WpSite::create($data);
