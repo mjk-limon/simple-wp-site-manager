@@ -35,7 +35,7 @@ export default function SiteCreate() {
                 <CardContent className="space-y-4 p-6">
                     <form onSubmit={submit} className="space-y-4">
                         <div className="space-y-1">
-                            <Label>Domain</Label>
+                            <Label>Project</Label>
                             <Input
                                 value={data.domain}
                                 onChange={(e) =>

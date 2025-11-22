@@ -26,26 +26,30 @@ class CreateWpSite implements ShouldQueue
     {
         $ssh = new PhpSecureShellService($this->site);
         $domain = $this->site->domain;
-        $sitePath = "/var/www/{$domain}";
+        $sitePath = "/var/www/html/{$domain}";
 
         try {
             $ssh->execute("mkdir -p {$sitePath}");
 
             $dockerComposeContent = $ssh->generateDockerCompose();
 
-            $uploadSuccess = $ssh->uploadFile("{$sitePath}/docker-compose.yml", $dockerComposeContent);
-
-            if ($uploadSuccess === false) {
-                throw new \Exception("Failed to upload docker-compose.yml to remote server.");
-            }
+            $ssh->uploadFile("{$sitePath}/docker-compose.yml", $dockerComposeContent);
 
             $command = "cd {$sitePath} &&
-                docker compose -f docker-compose.yml up -d --project-name {$domain}";
+                docker compose -f docker-compose.yml -p {$domain} up -d";
             $output = $ssh->execute($command);
+
+            Log::info($output);
 
             if ($output === false) {
                 throw new \Exception(json_encode($output));
             }
+
+            $monitorScriptContent = $ssh->generateMonitoringBashScript();
+            $ssh->uploadFile("{$sitePath}/monitor.sh", $monitorScriptContent);
+
+            $command = "chmod a+x {$sitePath}/monitor.sh";
+            $ssh->execute($command);
 
             $this->site->update([
                 'status' => WpSiteStatus::RUNNING,

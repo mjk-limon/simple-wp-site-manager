@@ -27,25 +27,25 @@ class ControlWpSite implements ShouldQueue
     {
         $ssh = new PhpSecureShellService($this->site);
         $domain = $this->site->domain;
-        $sitePath = "/var/www/{$domain}";
+        $sitePath = "/var/www/html/{$domain}";
 
         try {
             switch ($this->action) {
-                case 'start':
+                case WpSiteStatus::RUNNING->value:
                     $command = "cd {$sitePath} &&
-                        docker compose up -d --project-name {$domain}";
-                    $this->site->status = WpSiteStatus::DEPLOYING;
+                        docker compose -p {$domain} up -d";
+                    $this->site->status = WpSiteStatus::RUNNING;
                     break;
 
-                case 'stop':
+                case WpSiteStatus::STOPPED->value:
                     $command = "cd {$sitePath} &&
-                        docker compose stop --project-name {$domain}";
+                        docker compose -p {$domain} stop ";
                     $this->site->status = WpSiteStatus::STOPPED;
                     break;
 
-                case 'remove':
+                case WpSiteStatus::FAILED->value:
                     $command = "cd {$sitePath} &&
-                        docker compose down -v --project-name {$domain} &&
+                        docker compose -p {$domain} down -v &&
                         rm -rf {$sitePath}";
                     $this->site->status = WpSiteStatus::FAILED;
                     break;

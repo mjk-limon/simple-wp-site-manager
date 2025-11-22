@@ -1,12 +1,5 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Link, router, usePage } from '@inertiajs/react';
 
 const SitesIndex = () => {
@@ -39,37 +32,34 @@ const SitesIndex = () => {
                             </p>
 
                             <div className="flex gap-2 pt-2">
-                                <Select
-                                    defaultValue={site.status}
-                                    onValueChange={(value) =>
-                                        router.post(`sites/${site.id}/control`, {
-                                            action: value,
-                                        })
+                                <Button
+                                    variant="default"
+                                    onClick={() =>
+                                        router.post(
+                                            `sites/${site.id}/control`,
+                                            { action: '1' },
+                                        )
                                     }
                                 >
-                                    <SelectTrigger className="rounded-xl">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="0">
-                                            Deploying
-                                        </SelectItem>
-                                        <SelectItem value="1">
-                                            Running
-                                        </SelectItem>
-                                        <SelectItem value="2">
-                                            Stopped
-                                        </SelectItem>
-                                        <SelectItem value="3">
-                                            Failed
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    Start
+                                </Button>
+                                <Button
+                                    variant="default"
+                                    onClick={() =>
+                                        router.post(
+                                            `sites/${site.id}/control`,
+                                            { action: '2' },
+                                        )
+                                    }
+                                >
+                                    Stop
+                                </Button>
                                 <Button
                                     variant="destructive"
                                     onClick={() =>
-                                        router.delete(
-                                            `sites/destroy/${site.id}`,
+                                         router.post(
+                                            `sites/${site.id}/control`,
+                                            { action: '3' },
                                         )
                                     }
                                 >
